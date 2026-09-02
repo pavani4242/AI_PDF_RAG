@@ -83,43 +83,230 @@
 
 #from here this is a paragraph chunking which is more effective than character chunking
 
+# import pymupdf
+
+
+# import pymupdf
+
+
+# def create_chunks(text, chunk_size=500, overlap=50):
+
+#     paragraphs = text.split("\n\n")
+
+#     chunks = []
+#     current_chunk = ""
+
+#     for paragraph in paragraphs:
+
+#         paragraph = paragraph.strip()
+
+#         if not paragraph:
+#             continue
+
+#         if len(current_chunk) + len(paragraph) <= chunk_size:
+
+#             current_chunk += paragraph + "\n\n"
+
+#         else:
+
+#             if current_chunk:
+#                 chunks.append(current_chunk.strip())
+
+#             current_chunk = paragraph + "\n\n"
+
+#     if current_chunk:
+#         chunks.append(current_chunk.strip())
+
+#     return chunks
+
+
+# pdf_path = "pdfs/abstart_docx.pdf"
+
+# document = pymupdf.open(pdf_path)
+
+# full_text = ""
+
+# for page in document:
+#     text = page.get_text()
+#     full_text += text + "\n"
+
+# document.close()
+
+
+# chunks = create_chunks(full_text)
+
+# print("Number of chunks:", len(chunks))
+
+# for i, chunk in enumerate(chunks):
+
+#     print(f"\n--- Chunk {i + 1} ---")
+#     print(chunk)
+
+# pdf_path = "pdfs/abstart_docx.pdf"
+
+# document = pymupdf.open(pdf_path)
+
+# full_text = ""
+
+# for page in document:
+#     text = page.get_text()
+#     full_text += text + "\n"
+
+# document.close()
+
+
+# chunks = create_chunks(full_text)
+
+# print("Number of chunks:", len(chunks))
+
+# for i, chunk in enumerate(chunks):
+
+#     print(f"\n--- Chunk {i + 1} ---")
+
+#     print(chunk)
+
+#the above is upto the sentence corrctely splitting chunking code which  can't make chunks  for . , , , !, ......like this symbols
+
+
+
+
+
+
+#this wwas the updated  for those symbols
+
+
+# import pymupdf
+# import re
+
+
+# def split_into_sentences(text):
+
+#     sentences = re.split(r'(?<=[.!?])\s+', text)
+
+#     return sentences
+
+
+# def create_chunks(text, chunk_size=500, overlap=50):
+
+#     sentences = split_into_sentences(text)
+
+#     chunks = []
+
+#     current_chunk = ""
+
+#     for sentence in sentences:
+
+#         sentence = sentence.strip()
+
+#         if not sentence:
+#             continue
+
+#         if len(current_chunk) + len(sentence) <= chunk_size:
+
+#             current_chunk += sentence + " "
+
+#         else:
+
+#             if current_chunk:
+#                 chunks.append(current_chunk.strip())
+
+#             current_chunk = sentence + " "
+
+#     if current_chunk:
+#         chunks.append(current_chunk.strip())
+
+#     return chunks
+
+
+# pdf_path = "pdfs/abstart_docx.pdf"
+
+# document = pymupdf.open(pdf_path)
+
+# full_text = ""
+
+# for page in document:
+
+#     text = page.get_text()
+
+#     full_text += text + "\n"
+
+# document.close()
+
+
+# chunks = create_chunks(full_text)
+
+# print("Number of chunks:", len(chunks))
+
+# for i, chunk in enumerate(chunks):
+
+#     print(f"\n--- Chunk {i + 1} ---")
+
+#     print(chunk)
+
+
+#upto the above that was the code without overlapping
+
+
+
+
+
+#now with overlapping code is here
 import pymupdf
+import re
 
 
-import pymupdf
+# Step 1: Split text into sentences
+def split_into_sentences(text):
+    sentences = re.split(r'(?<=[.!?])\s+', text)
+    return sentences
 
 
-def create_chunks(text, chunk_size=500, overlap=50):
+# Step 2: Create chunks with overlap
+def create_chunks(text, chunk_size=500, overlap=2):
 
-    paragraphs = text.split("\n\n")
+    sentences = split_into_sentences(text)
 
     chunks = []
-    current_chunk = ""
+    current_chunk = []
+    current_length = 0
 
-    for paragraph in paragraphs:
+    for sentence in sentences:
 
-        paragraph = paragraph.strip()
+        sentence = sentence.strip()
 
-        if not paragraph:
+        if not sentence:
             continue
 
-        if len(current_chunk) + len(paragraph) <= chunk_size:
+        # Check whether adding this sentence exceeds chunk size
+        if current_length + len(sentence) <= chunk_size:
 
-            current_chunk += paragraph + "\n\n"
+            current_chunk.append(sentence)
+            current_length += len(sentence) + 1
 
         else:
 
-            if current_chunk:
-                chunks.append(current_chunk.strip())
+            # Save current chunk
+            chunks.append(" ".join(current_chunk))
 
-            current_chunk = paragraph + "\n\n"
+            # Keep last 'overlap' sentences
+            current_chunk = current_chunk[-overlap:]
 
+            # Calculate new length
+            current_length = sum(len(s) + 1 for s in current_chunk)
+
+            # Add the new sentence
+            current_chunk.append(sentence)
+            current_length += len(sentence) + 1
+
+
+    # Add final chunk
     if current_chunk:
-        chunks.append(current_chunk.strip())
+        chunks.append(" ".join(current_chunk))
 
     return chunks
 
 
+# Step 3: Extract text from PDF
 pdf_path = "pdfs/abstart_docx.pdf"
 
 document = pymupdf.open(pdf_path)
@@ -133,34 +320,14 @@ for page in document:
 document.close()
 
 
-chunks = create_chunks(full_text)
+# Step 4: Create chunks
+chunks = create_chunks(full_text, chunk_size=500, overlap=2)
 
+
+# Step 5: Display chunks
 print("Number of chunks:", len(chunks))
 
 for i, chunk in enumerate(chunks):
 
     print(f"\n--- Chunk {i + 1} ---")
-    print(chunk)
-
-pdf_path = "pdfs/abstart_docx.pdf"
-
-document = pymupdf.open(pdf_path)
-
-full_text = ""
-
-for page in document:
-    text = page.get_text()
-    full_text += text + "\n"
-
-document.close()
-
-
-chunks = create_chunks(full_text)
-
-print("Number of chunks:", len(chunks))
-
-for i, chunk in enumerate(chunks):
-
-    print(f"\n--- Chunk {i + 1} ---")
-
     print(chunk)
