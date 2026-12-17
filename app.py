@@ -254,6 +254,10 @@
 import pymupdf
 import re
 
+def clean_text(text):
+    text = re.sub(r'\n+', ' ', text)   # new lines -> space
+    text = re.sub(r'\s+', ' ', text)   # many spaces -> one space
+    return text.strip()
 
 # Step 1: Split text into sentences
 def split_into_sentences(text):
@@ -289,14 +293,16 @@ def create_chunks(text, chunk_size=500, overlap=2):
             chunks.append(" ".join(current_chunk))
 
             # Keep last 'overlap' sentences
+                        # Keep last 'overlap' sentences
             current_chunk = current_chunk[-overlap:]
 
-            # Calculate new length
-            current_length = sum(len(s) + 1 for s in current_chunk)
+            # Remove overlap sentences until the new sentence fits
+            while current_chunk and sum(len(s) + 1 for s in current_chunk) + len(sentence) > chunk_size:
+                current_chunk.pop(0)
 
             # Add the new sentence
             current_chunk.append(sentence)
-            current_length += len(sentence) + 1
+            current_length = sum(len(s) + 1 for s in current_chunk)
 
 
     # Add final chunk
@@ -319,6 +325,7 @@ for page in document:
 
 document.close()
 
+full_text = clean_text(full_text)
 
 # Step 4: Create chunks
 chunks = create_chunks(full_text, chunk_size=500, overlap=2)
@@ -331,3 +338,4 @@ for i, chunk in enumerate(chunks):
 
     print(f"\n--- Chunk {i + 1} ---")
     print(chunk)
+    print("Length:", len(chunk))
